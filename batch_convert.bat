@@ -1,7 +1,8 @@
 @echo off
 setlocal
-rem ffmpeg batch video converter
+rem ffmpeg batch video converter 1.0.3
 
+rem Default settings
 set "ffmpeg=ffmpeg.exe"
 rem loglevel: quiet, panic, fatal, error, warning, info, verbose, debug
 set "ffmpeg_loglevel=info"
@@ -16,6 +17,22 @@ set "audio_bitrate=128k"
 set "video_params="
 set "audio_params="
 set "destination_extension=mp4"
+set "config_loaded=0"
+set "config_file="
+
+rem Check if a config file was passed as an argument (or dragged onto the .bat), otherwise look for default ffmpeg_batch.cfg
+if not "%~1"=="" (
+	if exist "%~1" set "config_file=%~1"
+) else (
+	if exist "%~dp0ffmpeg_batch.cfg" set "config_file=%~dp0ffmpeg_batch.cfg"
+)
+
+if defined config_file (
+	for /F "usebackq eol=# tokens=1,* delims==" %%A in ("%config_file%") do (
+		if not "%%~A"=="" set "%%~A=%%~B"
+	)
+	set "config_loaded=1"
+)
 
 if not exist "%ffmpeg%" goto FFMPEG_MISSING
 
@@ -23,7 +40,11 @@ cls
 
 rem Script header
 echo .
-echo ffmpeg batch video converter 1.0.2
+echo ffmpeg batch video converter 1.0.3
+if "%config_loaded%"=="1" (
+	echo Loaded configuration: %config_file%
+	goto CONVERT
+)
 
 rem Source file extension selection menu
 echo .
@@ -221,7 +242,7 @@ for %%f in ("*.%source_extension%") do (
 goto END
 
 :FFMPEG_MISSING
-echo ffmpeg.exe not found. Modify this script with the correct location to ffmpeg.exe.
+echo ffmpeg.exe not found. Modify this script or your .cfg file with the correct location to ffmpeg.exe.
 echo Current ffmpeg location: %ffmpeg%
 goto END
 
