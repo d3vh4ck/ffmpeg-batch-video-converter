@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem ffmpeg batch video converter 1.0.3
+rem ffmpeg batch video converter 1.0.4
 
 rem Default settings
 set "ffmpeg=ffmpeg.exe"
