@@ -42,7 +42,7 @@ rem Script header
 echo .
 echo ffmpeg batch video converter 1.0.3
 if "%config_loaded%"=="1" (
-	echo Loaded configuration: %config_file%
+	echo Loaded configuration: "%config_file%"
 	goto CONVERT
 )
 
